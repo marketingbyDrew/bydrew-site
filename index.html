@@ -308,7 +308,7 @@ a{color:inherit}
   </h1>
   <div class="reg tl" aria-hidden="true"><i></i></div>
   <div class="hero-low">
-    <p class="say">I design <span class="swap" id="swap"><span class="rail"><b>print ads</b><b>brand marks</b><b>bag panels</b><b>social</b><b>kinetic type</b><b>print ads</b></span></span><br>for businesses that <span style="white-space:nowrap">need it to work.</span></p>
+    <p class="say">I solve problems.<br>They just happen<br><span style="white-space:nowrap">to look good.</span></p>
     <p class="hint">Three plates, cyan, magenta and yellow, landing in register. <strong class="ptr">Move your cursor fast and they slip.</strong> Everything I make has to survive a press, a feed or both.</p>
   </div>
 </header>
@@ -534,17 +534,7 @@ a{color:inherit}
   // hero scroll: compress and drift
   gsap.to(mark,{fontVariationSettings:'"wdth" 62',yPercent:-8,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
 
-  // swap words
-  var rail=document.querySelector('#swap .rail'), n=rail.children.length-1, i=0;
-  var sw=document.getElementById('swap');
-  function setW(){ sw.style.width=rail.children[i].getBoundingClientRect().width+'px'; }
-  setW();
-  setInterval(function(){
-    if(document.hidden) return;
-    if(i>=n){i=0;gsap.set(rail,{yPercent:0});}
-    i++; gsap.to(rail,{yPercent:-100*i/(n+1),duration:.8,ease:'expo.inOut',overwrite:true});
-    gsap.to(sw,{width:rail.children[i].getBoundingClientRect().width,duration:.8,ease:'expo.inOut',overwrite:true});
-  },2200);
+  // swap words (removed: hero now uses a fixed tagline)
 
 
   // BMPC post cycler
