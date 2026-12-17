@@ -91,6 +91,16 @@ a{color:inherit}
 .state .w{opacity:.14;transition:none}
 .state .lbl{margin-bottom:28px}
 
+/* reel */
+.reel-s{padding:0 var(--pad) 10vh}
+.reel-head{display:flex;justify-content:space-between;align-items:end;max-width:1400px;margin-bottom:16px}
+.reel-s .lbl{margin:0}
+.reel-box{position:relative;border:1px solid var(--ink);background:var(--paper);max-width:1400px}
+.reel-box video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:var(--paper)}
+.reel-snd{background:var(--ink);color:#fff;border:0;border-radius:0;font:700 13px/1 var(--f);letter-spacing:.06em;text-transform:uppercase;padding:10px 14px;cursor:pointer}
+.reel-snd:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (max-width:760px){.reel-box,.reel-head{max-width:min(100%,56vh)}.reel-box video{aspect-ratio:9/16}}
+
 /* work index */
 .index{padding:4vh var(--pad) 16vh}
 .index h2,.big{font-size:clamp(46px,8vw,128px);line-height:.9;font-weight:850;letter-spacing:-.045em;font-variation-settings:"wdth" 100}
@@ -308,6 +318,13 @@ a{color:inherit}
 <section class="state" aria-label="Approach">
   <p class="eyebrow lbl">How I work</p>
   <p id="scrub">Most of what I make gets about two seconds. A bag at a checkout, a tile in a feed, a screen at a trade show. The type has to land before anything else does.</p>
+</section>
+
+<section class="reel-s" id="reel" aria-label="Showreel">
+  <div class="reel-head"><p class="eyebrow lbl">The reel</p><button class="reel-snd" id="reelSnd" type="button" aria-pressed="false">Sound on</button></div>
+  <div class="reel-box">
+    <video id="reelV" muted loop playsinline preload="metadata" poster="media/reel-16x9.jpg" aria-label="byDrew showreel: print, social and motion work cut to music"></video>
+  </div>
 </section>
 
 <section class="index" id="work">
@@ -617,6 +634,17 @@ a{color:inherit}
   ['work','marc','badges','about','contact'].forEach(function(id){
     ScrollTrigger.create({trigger:'#'+id,start:'top 50%',end:'bottom 50%',onToggle:function(s){var a=document.querySelector('.pill a[href="#'+id+'"]');if(a)a.classList.toggle('on',s.isActive);}});
   });
+})();
+</script>
+<script>
+(function(){
+  var v=document.getElementById('reelV'),b=document.getElementById('reelSnd');if(!v)return;
+  var m=matchMedia('(max-width:760px)').matches,r=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var k=m?'9x16':'16x9';v.poster='media/reel-'+k+'.jpg';v.src='media/reel-'+k+'.mp4';
+  if(r){v.controls=true}else{
+    new IntersectionObserver(function(e){e[0].isIntersecting?v.play().catch(function(){}):v.pause()},{threshold:.25}).observe(v);
+  }
+  b.addEventListener('click',function(){v.muted=!v.muted;if(!v.muted)v.play().catch(function(){});b.textContent=v.muted?'Sound on':'Sound off';b.setAttribute('aria-pressed',String(!v.muted))});
 })();
 </script>
 </body>
