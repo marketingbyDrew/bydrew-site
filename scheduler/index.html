@@ -69,6 +69,8 @@ img,video{display:block}
 }
 </style>
 <style>
+.kit .ig{border-top:1px solid #3a3a3f;padding:4px 0 18px}.kit .tg{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;color:#fff;font-weight:650;text-align:left}.kit .tg i{width:52px;height:30px;border:1.5px solid #fff;position:relative;flex:none}.kit .tg i:after{content:"";position:absolute;top:4px;left:4px;width:19px;height:19px;background:#fff;transition:transform .18s}.kit .tg[aria-checked=true] i{background:#fff}.kit .tg[aria-checked=true] i:after{background:var(--ink);transform:translateX(22px)}.kit .ig p{color:#c9c9cf;margin:0 0 12px;max-width:44ch}.kit .ig.bad p{color:var(--y);font-weight:650}.kit .ig .btn{width:100%}.kit .ig .btn:disabled{opacity:.45}
+#igd{border:1.5px solid var(--ink);padding:0;width:min(520px,94vw);max-height:90dvh;background:var(--paper);color:var(--ink)}#igd::backdrop{background:rgba(11,11,12,.45)}#igd h2{font-size:40px;font-weight:850;letter-spacing:-.045em;line-height:.95;margin:0}#igd section{border-top:1.5px solid var(--ink);padding-top:14px}#igd h3{font-size:18px;font-weight:720;margin:0 0 8px}#igd section>p{margin:0 0 12px}#igd .row{display:flex;gap:10px}#igd .row .f{flex:1;min-width:0}#igd .row .btn{flex:none}#igd section>.late{margin:10px 0 0;width:fit-content}
 #gate{position:fixed;inset:0;z-index:90;background:var(--paper);overflow:auto;display:grid;grid-template-columns:1.1fr 1fr;align-items:end;gap:clamp(20px,6vw,100px);padding:calc(var(--top) + clamp(22px,4vw,56px)) clamp(20px,5vw,80px) 0}
 #gate>div:first-of-type{align-self:center;padding-bottom:clamp(22px,4vw,56px);max-width:520px}
 #gate h1{font-size:clamp(46px,8.500vw,112px);font-weight:850;letter-spacing:-.05em;line-height:.88;font-variation-settings:"wdth" 108;margin:0 0 clamp(24px,4vw,44px) -.04em}
@@ -78,6 +80,7 @@ img,video{display:block}
 #gate .face .guy{width:min(100%,520px);margin-left:auto}#gate.bad .guy .c{transform:translate(-13px,5px)}#gate.bad .guy .m{transform:translate(12px,-5px)}#gate.bad .guy .y{transform:translate(3px,12px)}
 @media(max-width:739px){#gate{grid-template-columns:minmax(0,1fr);gap:0;align-content:space-between}#gate .face .guy{width:min(74vw,300px);margin:0 auto}}
 </style>
+<dialog id="igd" aria-label="Instagram"></dialog>
 <section id="gate" aria-label="Sign in" hidden><div><h1>byDrew Scheduler</h1><p class="msg" role="alert" hidden></p><form><label>Email<input name="email" type="email" autocomplete="username" required></label><label>Password<input name="password" type="password" autocomplete="current-password" required></label><button class="btn ink">Sign in</button></form></div><div class="face" aria-hidden="true"></div></section>
 <header class="top">
   <div class="logo" role="img" aria-label="byDrew"><span class="a">byDrew</span><span class="b">byDrew</span><span class="d">byDrew</span><span class="k">byDrew</span></div>
@@ -328,7 +331,7 @@ const MONTHS=['January','February','March','April','May','June','July','August',
 const STATUS=[['idea','Idea'],['draft','Draft'],['review','Review'],['approved','Approved'],['posted','Posted']];
 const PLATS=[['ig-post','IG post'],['ig-reel','IG reel'],['ig-story','IG story'],['fb','Facebook'],['li','LinkedIn'],['tt','TikTok'],['th','Threads'],['yt','YouTube'],['x','X'],['pin','Pinterest']];
 const LINKS={ig:['Instagram','https://www.instagram.com/'],fb:['Facebook','https://www.facebook.com/'],li:['LinkedIn','https://www.linkedin.com/feed/'],tt:['TikTok','https://www.tiktok.com/upload'],th:['Threads','https://www.threads.net/'],yt:['YouTube','https://studio.youtube.com/'],x:['X','https://x.com/compose/post'],pin:['Pinterest','https://www.pinterest.com/pin-creation-tool/']};
-const BLANK={space:'',title:'',caption:'',platforms:['ig-post'],status:'draft',date:'',time:'',media:[],notes:''};
+const BLANK={space:'',title:'',caption:'',platforms:['ig-post'],status:'draft',date:'',time:'',media:[],notes:'',auto:false,igError:'',igId:''};
 const nameOf=p=>p.title||(p.caption||'').split('\n')[0].slice(0,70)||'Untitled';
 const clock=t=>{if(!t)return'';const[H,M]=t.split(':').map(Number);return`${H%12||12}:${pad(M)} ${H<12?'AM':'PM'}`};
 const dayName=s=>{const t=ymd(new Date()),n=new Date();n.setDate(n.getDate()+1);if(s===t)return'Today';if(s===ymd(n))return'Tomorrow';return toDate(s).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}).replace(',','')};
@@ -546,7 +549,7 @@ spBtn.onclick=()=>openMenu($('.sp'),spBtn);
 function openMenu(host,btn){if(!menu.hidden&&menu.parentNode===host)return closeMenu();host.append(menu);
   const inp=h('input',{id:'spNew',placeholder:'Add a space','aria-label':'New space name',maxlength:'40'});
   menu.replaceChildren(h('div',{role:'group','aria-label':'Spaces'},[{id:'all',name:'All spaces'},...S.spaces].map(s=>h('button',{class:'o',role:'menuitemradio','aria-checked':String(S.space===s.id),onclick:()=>pick(s.id)},s.name,h('small',{},String([...S.posts.values()].filter(p=>s.id==='all'||p.space===s.id).length))))),
-    h('form',{onsubmit:e=>{e.preventDefault();const name=inp.value.trim();if(!name)return;const id=newId(),d={name,order:S.spaces.length};if(db)db.doc('spaces/'+id).set(d).catch(fail);if(!S.spaces.some(s=>s.id===id))S.spaces.push({id,...d});pick(id)}},inp,h('button',{},'Add')),h('button',{class:'o out',onclick:()=>flush().then(()=>cloud.signOut())},'Sign out'));
+    h('form',{onsubmit:e=>{e.preventDefault();const name=inp.value.trim();if(!name)return;const id=newId(),d={name,order:S.spaces.length};if(db)db.doc('spaces/'+id).set(d).catch(fail);if(!S.spaces.some(s=>s.id===id))S.spaces.push({id,...d});pick(id)}},inp,h('button',{},'Add')),IG.on&&h('button',{class:'o out',onclick:()=>{closeMenu();igOpen()}},'Instagram',h('small',{},IG.acc.length?`${IG.acc.length} connected`:'Not connected')),h('button',{class:'o out',onclick:()=>flush().then(()=>cloud.signOut())},'Sign out'));
   menu.hidden=false;btn.setAttribute('aria-expanded','true')}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sp,.fb .menu,.hn'))closeMenu()});
 $('#find').oninput=e=>{S.q=e.target.value.trim().toLowerCase();render()};
@@ -562,7 +565,7 @@ function openPost(id,init={}){
 }
 const fit=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 const say=t=>{if(E?.el.st)E.el.st.textContent=t};
-function edit(k,v){E.d[k]=v;E.dirty.add(k);say('Saving');clearTimeout(E.t);E.t=setTimeout(flush,600)}
+function edit(k,v){E.d[k]=v;E.dirty.add(k);if(E.d.igError&&k!=='title'&&k!=='notes'){E.d.igError='';E.dirty.add('igError');const id=E.id;setTimeout(()=>(E?.id===id?flush():Promise.resolve()).then(()=>cloud.ig('retry',{path:'posts/'+id,now:false})).catch(()=>{}),700)}say('Saving');clearTimeout(E.t);E.t=setTimeout(flush,600)}
 function flush(){const e=E;if(!e||!e.dirty.size)return Promise.resolve();clearTimeout(e.t);
   const data=e.fresh?{...e.d,updated:Date.now()}:{updated:Date.now(),...Object.fromEntries([...e.dirty].map(k=>[k,e.d[k]]))};
   const keys=[...e.dirty],wasFresh=e.fresh;e.dirty.clear();e.fresh=false;
@@ -575,12 +578,12 @@ function buildEd(){const d=E.d,el=E.el;
   el.st=h('span',{class:'st',role:'status'},E.fresh?'':'Saved');
   el.title=h('textarea',{class:'f',id:'e-title',rows:'1',placeholder:'Name this post','aria-label':'Post name',oninput:e=>{fit(e.target);edit('title',e.target.value.replace(/\n/g,' '))},onkeydown:e=>{if(e.key==='Enter')e.preventDefault()}});el.title.value=d.title;
   el.stat=h('div',{class:'stat',role:'radiogroup','aria-label':'Status'});el.media=h('div',{class:'med'});el.plat=h('div',{class:'pl'});
-  el.date=h('input',{class:'f',id:'e-date',type:'date',onchange:e=>{edit('date',e.target.value)}});el.date.value=d.date;
-  el.time=h('input',{class:'f',id:'e-time',type:'time',onchange:e=>edit('time',e.target.value)});el.time.value=d.time;
+  el.date=h('input',{class:'f',id:'e-date',type:'date',onchange:e=>{edit('date',e.target.value);drawKit()}});el.date.value=d.date;
+  el.time=h('input',{class:'f',id:'e-time',type:'time',onchange:e=>{edit('time',e.target.value);drawKit()}});el.time.value=d.time;
   el.caption=h('textarea',{class:'f',id:'e-cap',rows:'7',oninput:e=>{edit('caption',e.target.value);checks()}});el.caption.value=d.caption;
   el.check=h('p',{class:'hint'});
   el.notes=h('textarea',{class:'f',id:'e-notes',rows:'3',oninput:e=>edit('notes',e.target.value)});el.notes.value=d.notes;
-  el.space=h('select',{class:'f',id:'e-space',onchange:e=>edit('space',e.target.value)},S.spaces.map(s=>h('option',{value:s.id},s.name)));el.space.value=d.space;
+  el.space=h('select',{class:'f',id:'e-space',onchange:e=>{edit('space',e.target.value);drawKit()}},S.spaces.map(s=>h('option',{value:s.id},s.name)));el.space.value=d.space;
   el.kit=h('section',{class:'kit'});el.cm=h('section',{class:'cm'});
   $('#ed').replaceChildren(h('div',{class:'eh'},h('button',{onclick:closeEd},'Close'),el.st,h('button',{onclick:copyPost},'Duplicate'),h('button',{class:'del',onclick:removePost},'Delete')),
     h('div',{class:'eb'},el.title,el.stat,h('div',{},h('span',{class:'lab'},'Media'),el.media,h('p',{class:'hint'},'Up to 50 MB each. Add an image to a reel and it becomes the cover. A week after you post, videos here turn into a still to save space, so keep your originals.')),
@@ -612,7 +615,7 @@ function drawKit(){const d=E.d,sites=[...new Set((d.platforms||[]).map(p=>p.spli
   if(n&&dl)step.push(h('button',{onclick:saveMedia},n>1?`Save all ${n} files`:'Save the media'));
   step.push(h('button',{onclick:copyCap},'Copy the caption'));
   sites.forEach(s=>step.push(h('a',{href:LINKS[s][1],target:'_blank',rel:'noopener'},'Open '+LINKS[s][0])));
-  E.el.kit.replaceChildren(h('h3',{},d.status==='posted'?'Posted':'Post it'),h('ol',{},step.map((x,i)=>{x.prepend(h('i',{},String(i+1)));return h('li',{},x)})),
+  E.el.kit.replaceChildren(h('h3',{},d.status==='posted'?'Posted':'Post it'),igKit(d),h('ol',{},step.map((x,i)=>{x.prepend(h('i',{},String(i+1)));return h('li',{},x)})),
     h('div',{class:'row'},dl&&h('button',{class:'btn',onclick:remind},'Remind me'),h('button',{class:'btn w',style:dl?null:'grid-column:1/-1',onclick:()=>{edit('status',d.status==='posted'?'approved':'posted');drawStat();drawKit();if(d.status==='posted')toast('Posted',null,'hype')}},d.status==='posted'?'Not posted yet':'Mark as posted')))}
 async function copyCap(){try{await navigator.clipboard.writeText(E.d.caption);toast(E.d.caption?'Caption copied':'The caption is empty')}catch{E.el.caption.focus();E.el.caption.select();toast('Caption selected, copy it from there')}}
 const slug=s=>s.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,50)||'post';
@@ -624,13 +627,31 @@ async function remind(){const d=E.d;if(!d.date){toast('Pick a date first');E.el.
   const fold=l=>{const o=[];let c='';for(const ch of l){if(new TextEncoder().encode(c+ch).length>72){o.push(c);c=' '}c+=ch}o.push(c);return o.join('\r\n')};
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//byDrew//Scheduler//EN','BEGIN:VEVENT',`UID:${E.id}@bydrew`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(at)}`,`DTEND:${z(new Date(+at+15*6e4))}`,'SUMMARY:'+q('Post: '+nameOf(d)),'DESCRIPTION:'+q(d.caption),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+q('Post: '+nameOf(d)),'TRIGGER:PT0M','END:VALARM','END:VEVENT','END:VCALENDAR'].map(fold).join('\r\n')+'\r\n';
   try{await dl.save({filename:`Post ${slug(nameOf(d))}.ics`,data:ics});toast('Open the file to add it to your calendar')}catch(e){if(e?.code!=='declined')toast('Could not make the reminder.')}}
-async function copyPost(){const src=structuredClone(E.d);await flush();closeEd();const id=newId();put(id,{...src,title:nameOf(src)+' copy',status:'draft',date:'',time:'',created:Date.now(),updated:Date.now()},true).catch(fail);openPost(id);toast('Duplicated, no date yet')}
+async function copyPost(){const src=structuredClone(E.d);await flush();closeEd();const id=newId();put(id,{...src,title:nameOf(src)+' copy',igId:'',igError:'',igNow:false,status:'draft',date:'',time:'',created:Date.now(),updated:Date.now()},true).catch(fail);openPost(id);toast('Duplicated, no date yet')}
 function removePost(){const id=E.id,fresh=E.fresh,data=structuredClone(E.d);clearTimeout(E.t);E.dirty.clear();closeEd();if(fresh)return;
   S.posts.delete(id);render();if(db)queue(id,()=>db.doc('posts/'+id).delete()).catch(fail);
   let undone=false;toast('Deleted',()=>{undone=true;put(id,{...data,updated:Date.now()},true).catch(fail)},'oops');
   setTimeout(async()=>{if(undone||S.posts.has(id)||!db)return;const used=new Set([...S.posts.values()].flatMap(p=>p.media.map(m=>m.id)));
     for(const m of data.media)if(assets&&!used.has(m.id))assets.delete(m.id).catch(()=>{});
     try{const c=await db.collection(`posts/${id}/comments`).get();for(const x of c.docs)await db.doc(`posts/${id}/comments/${x.id}`).delete()}catch{}},8000)}
+
+/* ---------- Instagram ---------- */
+const IG={on:false,acc:[]},igFor=s=>IG.acc.find(a=>a.space===s);
+async function igLoad(){try{IG.acc=(await cloud.ig('status')).accounts||[];IG.on=true;if(E)drawKit()}catch{IG.on=false}}
+function igKit(d){const a=igFor(d.space);if(!a||!d.platforms.some(p=>p.startsWith('ig'))||d.status==='posted')return'';
+  const when=d.date&&d.time?`${dayName(d.date)} at ${clock(d.time)}`:'',past=when&&toDate(d.date,d.time)<new Date();
+  const note=d.igError?d.igError:!d.media.length?'Add a photo or video first.':d.igNow?'Going out in the next minute or so.':!d.auto?`Off. Turn it on and it posts itself to @${a.username}.`:!when?'Pick a date and a time.':d.status!=='approved'?`Approve it and it goes out ${when}.`:past?'That time has passed. Pick a new one or post it now.':`Goes out ${when}.`;
+  let sure=false;const now=h('button',{class:'btn w',disabled:!d.media.length||!!d.igNow,onclick:async()=>{if(!sure){sure=true;now.textContent=`Tap again to post to @${a.username}`;setTimeout(()=>{sure=false;now.textContent='Post now'},5000);return}
+    const id=E.id;now.disabled=true;try{E.dirty.add('caption');await flush();await cloud.ig('retry',{path:'posts/'+id});if(E?.id===id){Object.assign(E.d,{igNow:true,auto:true,status:'approved',igError:''});drawStat();drawKit()}toast('Sending it to Instagram',null,'hype')}catch(e){now.disabled=false;toast(e?.message||'Could not reach Instagram.',null,true)}}},'Post now');
+  return h('div',{class:'ig'+(d.igError?' bad':'')},h('button',{class:'tg',role:'switch','aria-checked':String(!!d.auto),onclick:()=>{edit('auto',!E.d.auto);drawKit()}},h('span',{},'Auto-post to Instagram'),h('i',{'aria-hidden':'true'})),h('p',{role:d.igError?'alert':null},note),now)}
+function igOpen(){const box=$('#igd'),draw=()=>box.replaceChildren(h('div',{class:'eh'},h('button',{onclick:()=>box.close()},'Close')),h('div',{class:'eb'},h('h2',{},'Instagram'),...S.spaces.map(sp=>{const a=igFor(sp.id);
+    if(a){let sure=false;const got=h('button',{class:'btn ink',onclick:async()=>{got.disabled=true;got.textContent='Bringing them in';try{const{added}=await cloud.ig('import',{space:sp.id});got.textContent=added?`Added ${added} posts`:'Nothing new'}catch(e){got.textContent=e?.message||'That did not work'}setTimeout(()=>{got.disabled=false;got.textContent='Bring in old posts'},3500)}},'Bring in old posts');
+      const off=h('button',{class:'btn',onclick:async()=>{if(!sure){sure=true;off.textContent='Tap again';setTimeout(()=>{sure=false;off.textContent='Disconnect'},4000);return}await cloud.ig('disconnect',{space:sp.id}).catch(()=>{});await igLoad();draw()}},'Disconnect');
+      return h('section',{},h('h3',{},sp.name),h('p',{},'@'+a.username),h('div',{class:'row'},got,off))}
+    const inp=h('input',{class:'f',type:'password',autocomplete:'off','aria-label':`Instagram token for ${sp.name}`,placeholder:'Paste the token'}),msg=h('p',{class:'late',role:'alert',hidden:true});
+    return h('section',{},h('h3',{},sp.name),h('form',{class:'row',onsubmit:async e=>{e.preventDefault();const b=e.target.querySelector('button'),t=inp.value.trim();if(!t)return;b.disabled=true;msg.hidden=true;try{await cloud.ig('connect',{space:sp.id,token:t});inp.value='';await igLoad();draw()}catch(x){b.disabled=false;msg.textContent=x?.message||'That token did not work.';msg.hidden=false}}},inp,h('button',{class:'btn ink'},'Connect')),msg)})));
+  draw();box.showModal()}
+$('#igd').addEventListener('click',e=>{if(e.target===$('#igd'))$('#igd').close()});
 
 /* comments between whoever you share this with */
 function watchComments(){const e=E;if(e.un)return;const col=db.collection(`posts/${e.id}/comments`),wrap=h('div'),inp=h('input',{class:'f',id:'e-com',placeholder:'Leave a comment','aria-label':'Comment'});
@@ -640,7 +661,7 @@ function watchComments(){const e=E;if(e.un)return;const col=db.collection(`posts
 /* take in changes made on another device without touching what you are typing */
 function syncEd(){if(!E||E.fresh||E.dirty.size)return;const p=S.posts.get(E.id);if(!p)return;const d=E.d;
   for(const k of['title','caption','date','time','notes','space'])if(p[k]!==d[k]&&document.activeElement!==E.el[k]){d[k]=p[k];E.el[k].value=p[k]}
-  let r=false;for(const k of['status','platforms','media'])if(JSON.stringify(p[k])!==JSON.stringify(d[k])){d[k]=structuredClone(p[k]);r=true}
+  let r=false;for(const k of['status','platforms','media','auto','igError','igId'])if(JSON.stringify(p[k])!==JSON.stringify(d[k])){d[k]=structuredClone(p[k]);r=true}
   if(r){drawStat();drawPlat();drawMedia();drawKit()}checks()}
 
 addEventListener('keydown',e=>{if(E||e.metaKey||e.ctrlKey||e.altKey||e.target.closest('input,textarea,select'))return;
@@ -680,7 +701,7 @@ async function start(keep={}){
 }
 const hot=null;
 hot?.snapshot?.(()=>({view:S.view,month:ymd(S.month),space:S.space,open:E&&!E.fresh?E.id:null,draft:E?.dirty.size?{id:E.id,d:E.d,keys:[...E.dirty]}:null}));
-document.querySelector('#gate .face').append(guy(false,BUST));await cloud.enter();start();setTimeout(tidy,6000);
+document.querySelector('#gate .face').append(guy(false,BUST));await cloud.enter();start();setTimeout(tidy,6000);igLoad();
 }
 </script>
 </body>

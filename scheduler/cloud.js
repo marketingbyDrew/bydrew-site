@@ -65,11 +65,22 @@
   });
 
   const EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm' };
+  /* Instagram only takes JPEG under 8 MB, so other photos are converted on the way up. */
+  async function jpeg(f) {
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type) || (f.type === 'image/jpeg' && f.size < 8e6)) return f;
+    try {
+      const b = await createImageBitmap(f), k = f.size < 8e6 ? 1 : Math.min(1, 2160 / Math.max(b.width, b.height)), c = document.createElement('canvas');
+      c.width = Math.round(b.width * k); c.height = Math.round(b.height * k);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
+      const o = await new Promise(d => c.toBlob(d, 'image/jpeg', .95)); return o ? new File([o], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f;
+    } catch { return f; }
+  }
   const touch = matchMedia('(pointer:coarse)').matches;
   const API = {
     db: { doc: ref, collection: c => query(c) },
     assets: {
       async upload(f) {
+        f = await jpeg(f);
         const x = EXT[f.type]; if (!x) throw { message: 'Use a JPG, PNG, GIF, WebP, MP4 or MOV file.' };
         const id = `${me.id}/${crypto.randomUUID()}.${x}`;
         const { error } = await sb.storage.from('media').upload(id, f, { contentType: f.type, cacheControl: '31536000' });
@@ -113,6 +124,11 @@
   const cloud = window.cloud = {
     use: async n => API[n] || null,
     file: id => `${cfg.url}/storage/v1/object/public/media/${id}`,
+    async ig(action, more) {
+      const { data, error } = await sb.functions.invoke('instagram', { body: { action, ...more } });
+      if (error) { const j = await error.context?.json?.().catch(() => null); throw { message: j?.error || 'Instagram is not set up yet.' }; }
+      return data;
+    },
     signOut: () => sb.auth.signOut({ scope: 'local' }),
     enter,
   };
