@@ -143,6 +143,11 @@
       if (error) { const j = await error.context?.json?.().catch(() => null); throw { message: j?.error || 'Instagram is not set up yet.' }; }
       return data;
     },
+    async insights(space) {
+      const { data, error } = await sb.functions.invoke('insights', { body: { space } });
+      if (error) { const j = await error.context?.json?.().catch(() => null); throw { message: j?.error || 'Instagram numbers are not set up yet.' }; }
+      return data;
+    },
     email: () => me?.email || '',
     async setPassword(now, next) {
       const a = await sb.auth.signInWithPassword({ email: me.email, password: now });
