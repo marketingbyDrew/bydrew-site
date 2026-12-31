@@ -70,7 +70,7 @@ img,video{display:block}
 </style>
 <style>
 .kit .ig{border-top:1px solid #3a3a3f;padding:4px 0 18px}.kit .tg{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;color:#fff;font-weight:650;text-align:left}.kit .tg i{width:52px;height:30px;border:1.5px solid #fff;position:relative;flex:none}.kit .tg i:after{content:"";position:absolute;top:4px;left:4px;width:19px;height:19px;background:#fff;transition:transform .18s}.kit .tg[aria-checked=true] i{background:#fff}.kit .tg[aria-checked=true] i:after{background:var(--ink);transform:translateX(22px)}.kit .ig p{color:#c9c9cf;margin:0 0 12px;max-width:44ch}.kit .ig.bad p{color:var(--y);font-weight:650}.kit .ig .btn{width:100%}.kit .ig .btn:disabled{opacity:.45}
-#igd{border:1.5px solid var(--ink);padding:0;width:min(520px,94vw);max-height:90dvh;background:var(--paper);color:var(--ink)}#igd::backdrop{background:rgba(11,11,12,.45)}#igd h2{font-size:40px;font-weight:850;letter-spacing:-.045em;line-height:.95;margin:0}#igd section{border-top:1.5px solid var(--ink);padding-top:14px}#igd h3{font-size:18px;font-weight:720;margin:0 0 8px}#igd section>p{margin:0 0 12px}#igd small{display:block;color:var(--grey);font-size:14px}#igd label{display:block;font-weight:680;font-size:15px;margin-bottom:7px}#igd .ck{display:flex;gap:10px;align-items:center;margin:0;min-height:32px}#igd .ck input{width:20px;height:20px;margin:0;accent-color:var(--ink)}#igd form.eb .late{margin:0}#igd .row{display:flex;gap:10px}#igd .row .f{flex:1;min-width:0}#igd .row .btn{flex:none}#igd section>.late{margin:10px 0 0;width:fit-content}
+#igd{border:1.5px solid var(--ink);padding:0;width:min(520px,94vw);max-height:90dvh;background:var(--paper);color:var(--ink)}#igd::backdrop{background:rgba(11,11,12,.45)}#igd h2{font-size:40px;font-weight:850;letter-spacing:-.045em;line-height:.95;margin:0}#igd section{border-top:1.5px solid var(--ink);padding-top:14px}#igd h3{font-size:18px;font-weight:720;margin:0 0 8px}#igd section>p{margin:0 0 12px}#igd .un{min-height:44px;margin-top:6px;text-decoration:underline;font-weight:600}#igd small{display:block;color:var(--grey);font-size:14px}#igd label{display:block;font-weight:680;font-size:15px;margin-bottom:7px}#igd .ck{display:flex;gap:10px;align-items:center;margin:0;min-height:32px}#igd .ck input{width:20px;height:20px;margin:0;accent-color:var(--ink)}#igd form.eb .late{margin:0}#igd .row{display:flex;gap:10px}#igd .row .f{flex:1;min-width:0}#igd .row .btn{flex:none}#igd section>.late{margin:10px 0 0;width:fit-content}
 #gate{position:fixed;inset:0;z-index:90;background:var(--paper);overflow:auto;display:grid;grid-template-columns:1.1fr 1fr;align-items:end;gap:clamp(20px,6vw,100px);padding:calc(var(--top) + clamp(22px,4vw,56px)) clamp(20px,5vw,80px) 0}
 #gate>div:first-of-type{align-self:center;padding-bottom:clamp(22px,4vw,56px);max-width:520px}
 #gate h1{font-size:clamp(46px,8.500vw,112px);font-weight:850;letter-spacing:-.05em;line-height:.88;font-variation-settings:"wdth" 108;margin:0 0 clamp(24px,4vw,44px) -.04em}
@@ -338,6 +338,7 @@ dialog{border:0;padding:0;color:inherit;background:var(--paper)}
 .kit li{display:flex;border-bottom:1px solid #3a3a3f}
 .kit li>*{display:flex;gap:14px;align-items:center;width:100%;min-height:52px;color:#fff;text-decoration:none;font-weight:650}
 .kit li>*:hover{text-decoration:underline}.kit li i{font-style:normal;width:14px;color:#a3a3ab;font-variant-numeric:tabular-nums}
+.kit .hd{border-bottom:1px solid #3a3a3f;padding-bottom:18px;margin-bottom:18px;display:grid;gap:10px}.kit .hd p{color:#c9c9cf}
 .kit .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kit .btn{border-color:#fff;background:none;padding:0 8px}.kit .btn:hover{background:#2b2b2f}.kit .btn.w{background:#fff;color:var(--ink)}.kit .btn.w:hover{background:#e7e7ea}
 .cm p{padding:9px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere;white-space:pre-wrap}.cm small{display:block;font-size:13px;color:var(--grey)}
 .cm form{display:flex;gap:8px;margin-top:10px}
@@ -371,7 +372,7 @@ const bar=s=>h('span',{class:'bar '+(STATUS.some(x=>x[0]===s)?s:'draft'),'aria-h
 const label=s=>STATUS.find(x=>x[0]===s)?.[1]||'Draft';
 
 /* ---------- state ---------- */
-const S={spaces:[],posts:new Map(),space:'all',view:'calendar',month:new Date(new Date().getFullYear(),new Date().getMonth(),1),q:'',loaded:false,swap:null};
+const S={spaces:[],posts:new Map(),space:'all',view:'calendar',month:new Date(new Date().getFullYear(),new Date().getMonth(),1),q:'',loaded:false,swap:null,hidden:new Map()};
 let db=null,assets=null,dl=null,user=null,E=null,canWrite=true;
 const local=new Map(); // blob URLs, used only when uploads are unavailable (preview)
 const src=m=>local.get(m.id)||cloud.file(m.id);
@@ -658,8 +659,14 @@ function drawKit(){const d=E.d,sites=[...new Set((d.platforms||[]).map(p=>p.spli
   if(n&&dl)step.push(h('button',{onclick:saveMedia},n>1?`Save all ${n} files`:'Save the media'));
   step.push(h('button',{onclick:copyCap},'Copy the caption'));
   sites.forEach(s=>step.push(h('a',{href:LINKS[s][1],target:'_blank',rel:'noopener'},'Open '+LINKS[s][0])));
-  E.el.kit.replaceChildren(h('h3',{},d.status==='posted'?'Posted':'Post it'),igKit(d),h('ol',{},step.map((x,i)=>{x.prepend(h('i',{},String(i+1)));return h('li',{},x)})),
+  const old=E.id.startsWith('ig-')?olderThan():[];
+  E.el.kit.replaceChildren(old.length&&h('div',{class:'hd'},h('p',{},'Not on your profile? Hide it here. Instagram stays as it is.'),h('button',{class:'btn w',onclick:()=>hideFrom([E.id])},'Hide this post'),old.length>1&&h('button',{class:'btn w',onclick:()=>hideFrom(old)},`Hide this and ${old.length-1} older`))||'',h('h3',{},d.status==='posted'?'Posted':'Post it'),igKit(d),h('ol',{},step.map((x,i)=>{x.prepend(h('i',{},String(i+1)));return h('li',{},x)})),
     h('div',{class:'row'},dl&&h('button',{class:'btn',onclick:remind},'Remind me'),h('button',{class:'btn w',style:dl?null:'grid-column:1/-1',onclick:()=>{edit('status',d.status==='posted'?'approved':'posted');drawStat();drawKit();if(d.status==='posted')toast('Posted',null,'hype')}},d.status==='posted'?'Not posted yet':'Mark as posted')))}
+/* posts Instagram sent over that are not on the profile any more: hidden, not deleted, so they never come back in */
+function hidePosts(ids,on=true){const from=on?S.posts:S.hidden,to=on?S.hidden:S.posts,ps=ids.map(id=>from.get(id)).filter(Boolean);
+  for(const p of ps){from.delete(p.id);to.set(p.id,{...p,hidden:on});if(db)queue(p.id,()=>db.doc('posts/'+p.id).update({hidden:on})).catch(fail)}render();return ps.map(p=>p.id)}
+const olderThan=()=>[...S.posts.values()].filter(p=>p.space===E.d.space&&p.id.startsWith('ig-')&&byTime(p,E.d)<=0).map(p=>p.id);
+function hideFrom(all){const ids=hidePosts((closeEd(),all));toast(ids.length>1?`Hid ${ids.length} posts`:'Hidden',()=>hidePosts(ids,false))}
 async function copyCap(){try{await navigator.clipboard.writeText(E.d.caption);toast(E.d.caption?'Caption copied':'The caption is empty')}catch{E.el.caption.focus();E.el.caption.select();toast('Caption selected, copy it from there')}}
 const slug=s=>s.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,50)||'post';
 async function saveMedia(){const ms=[...E.d.media],nm=slug(nameOf(E.d));
@@ -695,7 +702,7 @@ function pwOpen(){const box=$('#igd'),f=(id,l,ac)=>{const i=h('input',{class:'f'
 function igOpen(){const box=$('#igd'),draw=()=>box.replaceChildren(h('div',{class:'eh'},h('button',{onclick:()=>box.close()},'Close')),h('div',{class:'eb'},h('h2',{},'Instagram'),...S.spaces.map(sp=>{const a=igFor(sp.id);
     if(a){let sure=false;const got=h('button',{class:'btn ink',onclick:async()=>{got.disabled=true;got.textContent='Bringing them in';try{const{added}=await cloud.ig('import',{space:sp.id});got.textContent=added?`Added ${added} posts`:'Nothing new'}catch(e){got.textContent=e?.message||'That did not work'}setTimeout(()=>{got.disabled=false;got.textContent='Bring in old posts'},3500)}},'Bring in old posts');
       const off=h('button',{class:'btn',onclick:async()=>{if(!sure){sure=true;off.textContent='Tap again';setTimeout(()=>{sure=false;off.textContent='Disconnect'},4000);return}await cloud.ig('disconnect',{space:sp.id}).catch(()=>{});await igLoad();draw()}},'Disconnect');
-      return h('section',{},h('h3',{},sp.name),h('p',{},'@'+a.username),h('div',{class:'row'},got,off))}
+      const hid=[...S.hidden.values()].filter(p=>p.space===sp.id).map(p=>p.id);return h('section',{},h('h3',{},sp.name),h('p',{},'@'+a.username),h('div',{class:'row'},got,off),hid.length&&h('button',{class:'un',onclick:()=>{hidePosts(hid,false);draw()}},`Show ${hid.length} hidden ${hid.length>1?'posts':'post'}`))}
     const inp=h('input',{class:'f',type:'password',autocomplete:'off','aria-label':`Instagram token for ${sp.name}`,placeholder:'Paste the token'}),msg=h('p',{class:'late',role:'alert',hidden:true});
     return h('section',{},h('h3',{},sp.name),h('form',{class:'row',onsubmit:async e=>{e.preventDefault();const b=e.target.querySelector('button'),t=inp.value.trim();if(!t)return;b.disabled=true;msg.hidden=true;try{await cloud.ig('connect',{space:sp.id,token:t,handle:sp.handle||''});inp.value='';await igLoad();draw()}catch(x){b.disabled=false;msg.textContent=x?.message||'That token did not work.';msg.hidden=false}}},inp,h('button',{class:'btn ink'},'Connect')),msg)})));
   draw();box.showModal()}
@@ -745,7 +752,7 @@ async function start(keep={}){
   const dead=()=>{clearTimeout(wait);note('Lost the connection to your posts. Reopen the page.')};
   const live=s=>{if(!s.metadata.fromCache){clearTimeout(wait);note('')}};
   db.collection('spaces').orderBy('order').onSnapshot(s=>{live(s);S.spaces=s.docs.map(d=>({...d.data(),id:d.id,name:String(d.data().name||'Untitled')}));a=true;ok();render()},dead);
-  db.collection('posts').onSnapshot(s=>{live(s);S.posts=new Map(s.docs.map(d=>[d.id,{...BLANK,...d.data(),id:d.id}]));b=true;ok();render();syncEd()},dead);
+  db.collection('posts').onSnapshot(s=>{live(s);const all=s.docs.map(d=>[d.id,{...BLANK,...d.data(),id:d.id}]);S.posts=new Map(all.filter(x=>!x[1].hidden));S.hidden=new Map(all.filter(x=>x[1].hidden));b=true;ok();render();syncEd()},dead);
 }
 const hot=null;
 hot?.snapshot?.(()=>({view:S.view,month:ymd(S.month),space:S.space,open:E&&!E.fresh?E.id:null,draft:E?.dirty.size?{id:E.id,d:E.d,keys:[...E.dirty]}:null}));
