@@ -364,7 +364,7 @@ const LINKS={ig:['Instagram','https://www.instagram.com/'],fb:['Facebook','https
 const BLANK={space:'',title:'',caption:'',platforms:['ig-post'],status:'draft',date:'',time:'',media:[],notes:'',auto:false,igError:'',igId:''};
 const nameOf=p=>p.title||(p.caption||'').split('\n')[0].slice(0,70)||'Untitled';
 const clock=t=>{if(!t)return'';const[H,M]=t.split(':').map(Number);return`${H%12||12}:${pad(M)} ${H<12?'AM':'PM'}`};
-const dayName=s=>{const t=ymd(new Date()),n=new Date();n.setDate(n.getDate()+1);if(s===t)return'Today';if(s===ymd(n))return'Tomorrow';return toDate(s).toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}).replace(',','')};
+const dayName=s=>{const t=ymd(new Date()),n=new Date();n.setDate(n.getDate()+1);if(s===t)return'Today';if(s===ymd(n))return'Tomorrow';const d=toDate(s),far=Math.abs(d-n)>200*864e5;return far?d.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'}):d.toLocaleDateString('en-CA',{weekday:'short',month:'short',day:'numeric'}).replace(',','')};
 const isLate=p=>p.date&&p.status!=='posted'&&toDate(p.date,p.time)<new Date();
 const byTime=(a,b)=>(a.date+(a.time||'99')).localeCompare(b.date+(b.time||'99'));
 const bar=s=>h('span',{class:'bar '+(STATUS.some(x=>x[0]===s)?s:'draft'),'aria-hidden':'true'});
