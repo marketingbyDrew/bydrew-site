@@ -30,7 +30,16 @@
   const put = (p, d) => { const m = cache.get(coll(p)); if (m) { d === undefined ? m.delete(p) : m.set(p, d); emit(coll(p)); } };
 
   let channel = null;
-  const refresh = () => { for (const c of subs.keys()) if (subs.get(c).size) load(c).then(() => emit(c)).catch(() => {}); };
+  /* Catch up on anything missed while asleep. Skips if you are mid-save, and only redraws when something changed. */
+  let busy = 0, wrote = 0, seen = 0;
+  const saving = async f => { busy++; try { return await f(); } finally { busy--; wrote = Date.now(); } };
+  const refresh = () => {
+    if (!me || busy || Date.now() - wrote < 1500) return; seen = Date.now();
+    for (const c of subs.keys()) if (subs.get(c).size) {
+      const old = cache.get(c), was = JSON.stringify([...(old || [])]), at = wrote;
+      load(c).then(m => { if (busy || wrote !== at) { if (old) cache.set(c, old); return; } if (JSON.stringify([...m]) !== was) emit(c); }).catch(() => {});
+    }
+  };
   function listen() {
     if (channel) return;
     let was = false;
@@ -41,18 +50,21 @@
     }).subscribe(s => { if (s === 'SUBSCRIBED') { if (was) refresh(); was = true; } });
     addEventListener('online', refresh);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+    addEventListener('focus', refresh); addEventListener('pageshow', refresh);
+    addEventListener('pointerdown', () => { if (Date.now() - seen > 2e4) refresh(); }, { passive: true });
+    setInterval(() => { if (!document.hidden) refresh(); }, 45e3);
   }
 
   const ref = p => ({
     id: idOf(p), path: p,
     async get() { const { data, error } = await sb.from('docs').select('data').eq('path', p).maybeSingle(); if (error) fail(error); return snap(p, data?.data); },
-    async set(d) { const { error } = await sb.from('docs').upsert({ path: p, coll: coll(p), data: d, updated_at: new Date().toISOString() }, { onConflict: 'owner,path' }); if (error) fail(error); put(p, d); },
-    async update(d) {
+    set: d => saving(async () => { const { error } = await sb.from('docs').upsert({ path: p, coll: coll(p), data: d, updated_at: new Date().toISOString() }, { onConflict: 'owner,path' }); if (error) fail(error); put(p, d); }),
+    update: d => saving(async () => {
       const { data, error } = await sb.rpc('merge_doc', { p, d }); if (error) fail(error);
       if (!data) throw { code: 'unavailable', message: 'That item is gone.' };
       const old = cache.get(coll(p))?.get(p); if (old) put(p, { ...old, ...d });
-    },
-    async delete() { const { error } = await sb.from('docs').delete().eq('path', p); if (error) fail(error); put(p, undefined); },
+    }),
+    delete: () => saving(async () => { const { error } = await sb.from('docs').delete().eq('path', p); if (error) fail(error); put(p, undefined); }),
   });
   const query = (c, by) => ({
     doc: id => ref(`${c}/${id || uuid()}`),

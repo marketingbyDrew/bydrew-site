@@ -680,7 +680,7 @@ function removePost(){const id=E.id,fresh=E.fresh,data=structuredClone(E.d);clea
 
 /* ---------- Instagram ---------- */
 const IG={on:false,acc:[]},igFor=s=>IG.acc.find(a=>a.space===s);
-async function igLoad(){try{IG.acc=(await cloud.ig('status')).accounts||[];IG.on=true;if(E)drawKit()}catch{IG.on=false}}
+async function igLoad(){const was=JSON.stringify(IG.acc);try{IG.acc=(await cloud.ig('status')).accounts||[];IG.on=true;if(E&&was!==JSON.stringify(IG.acc))drawKit()}catch{if(!IG.acc.length)IG.on=false}}
 function igKit(d){const a=igFor(d.space);if(!a||!d.platforms.some(p=>p.startsWith('ig'))||d.status==='posted')return'';
   const when=d.date&&d.time?`${dayName(d.date)} at ${clock(d.time)}`:'',past=when&&toDate(d.date,d.time)<new Date();
   const note=d.igError?d.igError:!d.media.length?'Add a photo or video first.':d.igNow?'Going out in the next minute or so.':!d.auto?`Off. Turn it on and it posts itself to @${a.username}.`:!when?'Pick a date and a time.':d.status!=='approved'?`Approve it and it goes out ${when}.`:past?'That time has passed. Pick a new one or post it now.':`Goes out ${when}.`;
@@ -695,7 +695,7 @@ function pwOpen(){const box=$('#igd'),f=(id,l,ac)=>{const i=h('input',{class:'f'
 function igOpen(){const box=$('#igd'),draw=()=>box.replaceChildren(h('div',{class:'eh'},h('button',{onclick:()=>box.close()},'Close')),h('div',{class:'eb'},h('h2',{},'Instagram'),...S.spaces.map(sp=>{const a=igFor(sp.id);
     if(a){let sure=false;const got=h('button',{class:'btn ink',onclick:async()=>{got.disabled=true;got.textContent='Bringing them in';try{const{added}=await cloud.ig('import',{space:sp.id});got.textContent=added?`Added ${added} posts`:'Nothing new'}catch(e){got.textContent=e?.message||'That did not work'}setTimeout(()=>{got.disabled=false;got.textContent='Bring in old posts'},3500)}},'Bring in old posts');
       const off=h('button',{class:'btn',onclick:async()=>{if(!sure){sure=true;off.textContent='Tap again';setTimeout(()=>{sure=false;off.textContent='Disconnect'},4000);return}await cloud.ig('disconnect',{space:sp.id}).catch(()=>{});await igLoad();draw()}},'Disconnect');
-      return h('section',{},h('h3',{},sp.name),h('p',{},'@'+a.username,new Date(a.expires_at)<new Date('2090')&&h('small',{},'Key works until '+new Date(a.expires_at).toLocaleDateString('en-CA',{month:'long',day:'numeric'}))),h('div',{class:'row'},got,off))}
+      return h('section',{},h('h3',{},sp.name),h('p',{},'@'+a.username),h('div',{class:'row'},got,off))}
     const inp=h('input',{class:'f',type:'password',autocomplete:'off','aria-label':`Instagram token for ${sp.name}`,placeholder:'Paste the token'}),msg=h('p',{class:'late',role:'alert',hidden:true});
     return h('section',{},h('h3',{},sp.name),h('form',{class:'row',onsubmit:async e=>{e.preventDefault();const b=e.target.querySelector('button'),t=inp.value.trim();if(!t)return;b.disabled=true;msg.hidden=true;try{await cloud.ig('connect',{space:sp.id,token:t,handle:sp.handle||''});inp.value='';await igLoad();draw()}catch(x){b.disabled=false;msg.textContent=x?.message||'That token did not work.';msg.hidden=false}}},inp,h('button',{class:'btn ink'},'Connect')),msg)})));
   draw();box.showModal()}
@@ -749,7 +749,7 @@ async function start(keep={}){
 }
 const hot=null;
 hot?.snapshot?.(()=>({view:S.view,month:ymd(S.month),space:S.space,open:E&&!E.fresh?E.id:null,draft:E?.dirty.size?{id:E.id,d:E.d,keys:[...E.dirty]}:null}));
-document.querySelector('#gate .face').append(guy(false,BUST));await cloud.enter();start();setTimeout(tidy,6000);igLoad();
+document.querySelector('#gate .face').append(guy(false,BUST));await cloud.enter();start();setTimeout(tidy,6000);igLoad();setInterval(()=>document.hidden||igLoad(),3e5);
 }
 </script>
 </body>
