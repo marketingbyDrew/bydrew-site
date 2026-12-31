@@ -660,7 +660,7 @@ function analytics(){const sp=feedSpace(),d=anData(sp),m=AN.month,mk=mKey(m),pk=
   const all=d.media||[],ms=all.filter(x=>mKey(new Date(x.at))===mk),prev=all.filter(x=>mKey(new Date(x.at))===pk),full=all.length<50||all.some(x=>mKey(new Date(x.at))<pk);
   const live=k=>k==='posts'||all.some(x=>x[k]!=null);if(!live(AN.sort))AN.sort=METRIC.find(x=>live(x[0]))?.[0]||'reach';
   const k=AN.sort,kl=METRIC.find(x=>x[0]===k)[1].toLowerCase(),busy=AN.busy[sp.id],err=AN.err[sp.id],u=d.account?.username,now=new Date(),go=n=>{AN.month=n===0?new Date(now.getFullYear(),now.getMonth(),1):new Date(m.getFullYear(),m.getMonth()+n,1);render()};
-  const delta=key=>{const a=key==='posts'?ms.length:anSum(ms,key),b=key==='posts'?prev.length:anSum(prev,key);if(a==null||!full)return'';if(!prev.length)return`No posts in ${pmo}`;if(!b)return'';const p=Math.round((a-b)/b*100);return p?`${p>0?'+':'\u2212'}${Math.abs(p)}% on ${pmo}`:`Level with ${pmo}`};
+  const delta=key=>{const a=key==='posts'?ms.length:anSum(ms,key),b=key==='posts'?prev.length:anSum(prev,key);if(a==null||!full)return'';if(!prev.length)return key==='posts'?`No posts in ${pmo}`:'';if(!b)return'';const p=Math.round((a-b)/b*100);return p?`${p>0?'+':'\u2212'}${Math.abs(p)}% on ${pmo}`:`Level with ${pmo}`};
   const tile=(key,l,v)=>h('div',{class:v==null?'na':''},h('span',{},l),h('b',{},nf(v)),h('small',{},delta(key)));
   const up=anSum(ms,k)!=null&&full&&prev.length&&anSum(prev,k)?anSum(ms,k)>anSum(prev,k):false;
   const rk=[...ms].sort((a,b)=>(b[k]??-1)-(a[k]??-1)||new Date(b.at)-new Date(a.at)),max=Math.max(1,...rk.map(x=>x[k]||0));
