@@ -275,6 +275,35 @@ main{padding:clamp(18px,3vw,36px) var(--pad) 60px;max-width:1560px;margin:0 auto
 .re.oops .guy,.re.off .guy{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both,shk .16s .5s 4 linear}@keyframes shk{25%{transform:translateX(-5%)}75%{transform:translateX(5%)}}
 .eye{transform:translate(var(--ex,0px),var(--ey,0px));transition:transform .14s linear}.eye circle{transform-box:fill-box;transform-origin:center;animation:bl 5.200s infinite}@keyframes bl{0%,95%,100%{transform:none}97.500%{transform:scaleY(.08)}}
 </style>
+<style>
+/* Keyplate view (?deck): the calendar is a sheet of paper lying on the deck, with keycaps down the side */
+.deck,.deck body{background:#1b1c1f;height:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+.deck .top,.deck main .shelf,.deck main .key,.deck main .agenda,.deck main .crop,.deck .sit{display:none}
+#dk{display:none}.deck #dk{display:flex;flex-direction:column;gap:10px;position:fixed;right:12px;top:12px;bottom:12px;width:196px;color:#fff}
+.deck main{position:fixed;inset:12px 220px 12px 12px;max-width:none;margin:0;padding:20px 22px;background:var(--paper);border-radius:22px;overflow:auto;scrollbar-width:none}
+.deck body[data-view=calendar] main{display:flex;flex-direction:column;padding:16px 0 0;overflow:hidden}
+.deck .head{flex-wrap:nowrap;align-items:center;margin:0 0 6px;padding:0 16px 0 20px;gap:20px}.deck .big{font-size:clamp(44px,6.400vw,76px)}.deck .bh{padding:0;margin-bottom:18px}
+.deck .side{flex:1;flex-direction:row;align-items:center;justify-content:flex-end;gap:16px}.deck .next .guy{width:66px;margin:-4px 0 -6px}.deck .next b{-webkit-line-clamp:1}.deck .step{flex:none;flex-wrap:nowrap}
+.deck .sheet{margin:0;flex:1;display:flex;flex-direction:column;min-height:0}.deck .dow span{padding:4px 10px;font-size:13px}
+.deck .days{flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}.deck .days .day{min-height:0;padding:4px 5px 5px;gap:3px}.deck .days .day:nth-last-child(-n+7){border-bottom:0}.deck .add{display:none}
+.deck .n{height:25px;font-size:14px}.deck .day .chip{padding:4px;gap:7px;font-size:13px;border-radius:7px;min-height:32px}.deck .day .chip .th{width:27px;height:34px;border-radius:4px}.deck .day .chip .w{margin-top:2px;font-size:12px}
+.deck .day.d2 .chip{align-items:center}.deck .day.d2 .t,.deck .day.many .t{-webkit-line-clamp:1}.deck .day.d2 .w,.deck .day.many .w{display:none}.deck .day.d2 .th,.deck .day.many .th{height:27px}
+.deck .day .chip>.bar{display:none}.deck .day.d2 .chip>.bar,.deck .day.many .chip>.bar{display:grid;margin-left:auto;width:13px;height:13px}
+.dks .chip>.bar{display:none}.deck .day.d2 .chip,.deck .day.many .chip{flex-direction:row;align-items:center}.deck body[data-view=calendar]>#toast .re{display:none}.deck .next.re .guy{overflow:visible}
+.mo{font-size:13px;font-weight:680;min-height:28px;padding:0 6px;border-radius:7px}.mo:active{background:var(--wash)}
+.pk{position:absolute;z-index:12;top:-1.5px;left:-1.5px;width:max(230px,calc(100% + 3px));max-height:300px;overflow:auto;background:var(--paper);border:1.5px solid var(--ink);border-radius:12px;padding:8px;display:grid;gap:5px}.day:nth-child(7n) .pk,.day:nth-child(7n+6) .pk{left:auto;right:-1.5px}.day:nth-last-child(-n+14) .pk{top:auto;bottom:-1.5px}
+.deck .pk .t{-webkit-line-clamp:2!important}
+.dkk{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:none}
+.kc{position:relative;display:grid;place-items:center;align-content:center;gap:5px;height:93px;border-radius:20px;font-weight:680;font-size:14px;background:var(--k,#404146);color:var(--f,#fff);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.28),inset 0 -3px 0 rgba(0,0,0,.24),0 2px 3px rgba(0,0,0,.4);transition:transform .09s}
+.kc svg{width:36px;height:36px;fill:currentColor}.kc:active{transform:translateY(2px) scale(.975)}.kc[aria-current]{outline:3px solid #fff;outline-offset:2.500px}.kc.lo{display:flex;height:50px;justify-content:center;border-radius:15px;flex:none;gap:8px;padding:0 12px;width:100%}.kc.lo svg{width:20px;height:20px;flex:none}.kc.lo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsp{position:relative;flex:none}.dsp .menu{top:calc(100% + 8px);left:auto;right:0;width:270px;border:0;border-radius:16px;overflow:hidden;color:var(--ink)}
+.dks{flex:1;min-height:0;display:flex;flex-direction:column;background:#26272b;border-radius:20px;padding:14px 10px 10px}.dks h2{font-size:15px;font-weight:720;margin:0 4px 9px}.dks>div{flex:1;overflow:auto;display:flex;flex-direction:column;gap:7px;scrollbar-width:none;border-radius:10px}.dks p{font-size:14px;color:#b9b9c1;margin:0 4px}.dks .chip{color:var(--ink);background:#fff;border-radius:10px;padding:7px;flex:none}.dks.over{outline:3px solid #fff;outline-offset:-3px}
+.deck #toast{border-radius:14px;bottom:28px!important;left:calc(50vw - 104px);max-width:calc(100vw - 260px)}.deck .gh .cd{border-radius:9px}
+.deck .cols{gap:12px}.deck .col h2{font-size:16px}.deck .col .chip{border-radius:9px}.deck .fw{padding-right:14px}.deck .dev{top:0}
+.deck input,.deck textarea{-webkit-user-select:text;user-select:text}
+@media(orientation:portrait),(max-width:899px){.deck #dk{flex-direction:row;left:12px;right:12px;top:auto;bottom:12px;width:auto;height:112px}.deck main{inset:12px 12px 136px}.dkk{grid-template-columns:repeat(4,84px)}.kc{height:112px;font-size:13px}.kc.lo{flex-direction:column;height:100%;font-size:13px;gap:5px}.dcol{display:flex;flex-direction:column;width:128px;flex:none;gap:10px}.dcol>*{flex:1!important}.kc.lo svg{display:none}.dks{padding:10px}.dks h2{font-size:14px;margin-bottom:6px}.dks>div{flex-direction:row}.dks .chip{width:150px}.dsp .menu{top:auto;bottom:calc(100% + 8px)}.deck #toast{left:50%;bottom:150px!important;max-width:calc(100vw - 40px)}.deck .next span span,.deck .next b{max-width:200px}}
+@media(min-width:900px) and (orientation:landscape){.dcol{display:contents}}
+</style>
 <main id="main"><p class="empty">Loading your posts</p></main>
 
 <style>
@@ -315,6 +344,7 @@ dialog{border:0;padding:0;color:inherit;background:var(--paper)}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + var(--bot));z-index:60;background:var(--ink);color:#fff;display:flex;align-items:center;gap:18px;padding:0 18px;min-height:50px;font-weight:600;font-size:15px;max-width:calc(100vw - 28px);width:max-content;border:1px solid #fff}
 #toast button{font-weight:750;text-decoration:underline;text-underline-offset:3px;min-height:44px}
 </style>
+<aside id="dk" aria-label="Deck keys"></aside>
 <dialog id="ed" aria-label="Edit post"></dialog>
 <div id="toast" role="status" hidden></div>
 
@@ -362,7 +392,7 @@ const newId=()=>db?db.collection('posts').doc().id:'l'+Math.random().toString(36
 const strip=({id,...r})=>r;
 
 let tt;
-function toast(msg,undo,mood=false){const t=$('#toast');clearTimeout(tt);(E?$('#ed'):document.body).append(t);t.replaceChildren(h('span',{class:'re '+(mood===true?'off':mood||''),'aria-hidden':'true'},guy(mood,HEAD)),h('span',{},msg),undo?h('button',{onclick:()=>{t.hidden=true;undo()}},'Undo'):'');t.hidden=false;tt=setTimeout(()=>t.hidden=true,undo?7000:3200)}
+function toast(msg,undo,mood=false){const t=$('#toast');clearTimeout(tt);(E?$('#ed'):document.body).append(t);t.replaceChildren(h('span',{class:'re '+(mood===true?'off':mood||''),'aria-hidden':'true'},guy(mood,HEAD)),h('span',{},msg),undo?h('button',{onclick:()=>{t.hidden=true;undo()}},'Undo'):'');t.hidden=false;if(mood)react(mood);tt=setTimeout(()=>t.hidden=true,undo?7000:3200)}
 
 function move(id,date){const p=S.posts.get(id);if(!p||p.date===date)return;const was=p.date;patch(id,{date});toast(date?`Moved to ${dayName(date)}`:'Date cleared',()=>patch(id,{date:was}))}
 function setStatus(id,status){const p=S.posts.get(id);if(!p||p.status===status)return;const was=p.status;patch(id,{status});toast(`Marked ${label(status).toLowerCase()}`,()=>patch(id,{status:was}),MOOD[status])}
@@ -370,7 +400,7 @@ function setStatus(id,status){const p=S.posts.get(id);if(!p||p.status===status)r
 /* ---------- shared pieces ---------- */
 const openOn=id=>e=>{e.stopPropagation();openPost(id)};
 const when=p=>p.date?`${dayName(p.date)}${p.time?', '+clock(p.time):''}`:'No date';
-function chip(p,full){return h('button',{class:'chip'+(p.status==='posted'?' done':'')+(homing===p.id?' lift':''),'data-drag':'p:'+p.id,onclick:openOn(p.id)},thumb(p),h('span',{},h('span',{class:'t'},nameOf(p)),h('span',{class:'w'},full?null:bar(p.status),h('span',{class:isLate(p)?'late':''},isLate(p)?(full?`Late, ${when(p)}`:'Late'):full?when(p):clock(p.time)||label(p.status)),full&&S.space==='all'&&S.spaces.length>1?h('span',{},spaceName(p.space)):null)))}
+function chip(p,full){return h('button',{class:'chip'+(p.status==='posted'?' done':'')+(homing===p.id?' lift':''),'data-drag':'p:'+p.id,onclick:openOn(p.id)},thumb(p),h('span',{},h('span',{class:'t'},nameOf(p)),h('span',{class:'w'},full?null:bar(p.status),h('span',{class:isLate(p)?'late':''},isLate(p)?(full?`Late, ${when(p)}`:'Late'):full?when(p):clock(p.time)||label(p.status)),full&&S.space==='all'&&S.spaces.length>1?h('span',{},spaceName(p.space)):null)),DECK&&!full&&bar(p.status))}
 const row=(p,fn)=>h('button',{class:'li',onclick:fn||openOn(p.id)},thumb(p),h('span',{},h('span',{class:'t',style:'display:block'},nameOf(p)),h('span',{class:'w'},bar(p.status),h('span',{},label(p.status)),h('span',{class:isLate(p)?'late':''},isLate(p)?`Late, ${when(p)}`:when(p)))));
 const zones=new WeakMap(),hasFiles=e=>[...(e.dataTransfer?.types||[])].includes('Files');
 /* fn(id) runs when a post is dropped here; init lets photos dragged in from outside start a post */
@@ -387,7 +417,7 @@ function tick(now){const d=D;if(!d)return;const goal=d.goal||[d.x-d.ox,d.y-d.oy]
   d.g.style.transform=`translate(${top[0]}px,${top[1]}px) scale(${d.goal?1:1.04})`;[0,1,2].forEach(i=>d.g.children[i].style.transform=`translate(${cap(d.p[i][0]-top[0])}px,${cap(d.p[i][1]-top[1])}px)`);
   if(d.goal){if(now-d.t>420||Math.hypot(...d.p[0].map((v,i)=>v-goal[i]))<1.2){d.g.remove();homing='';document.querySelectorAll('.lift').forEach(e=>e.classList.remove('lift'));D=null;return}}
   else{const z=document.elementFromPoint(d.x,d.y)?.closest(`[data-drop="${d.kind}"]`)||null;if(z!==d.zone){d.zone?.classList.remove('over');z?.classList.add('over');d.zone=z}
-    if(!E){const lo=innerHeight-(S.view==='calendar'?150:70),v=d.y<100?(d.y-100)/6:d.y>lo&&!z?.classList.contains('shelf')?(d.y-lo)/6:0,sc=z?.closest('.scr');if(v)(sc&&wide.matches?sc:window).scrollBy(0,v);const c=$('.cols');if(c&&(d.x<60||d.x>innerWidth-60))c.scrollLeft+=d.x<60?-9:9}}
+    if(!E){const lo=innerHeight-(S.view==='calendar'?150:70),v=d.y<100?(d.y-100)/6:d.y>lo&&!z?.classList.contains('shelf')?(d.y-lo)/6:0,sc=z?.closest('.scr');if(v)(sc&&wide.matches?sc:DECK?$('#main'):window).scrollBy(0,v);const c=$('.cols');if(c&&(d.x<60||d.x>innerWidth-60))c.scrollLeft+=d.x<60?-9:9}}
   requestAnimationFrame(tick)}
 function drop(ok){const d=D;if(!d||d.goal)return;dropped=performance.now();document.body.classList.remove('drag');d.zone?.classList.remove('over');const fn=ok&&d.zone&&zones.get(d.zone);
   d.goal=[0,0];d.t=performance.now();homing=fn?d.id:'';if(fn)fn(d.id);else if(d.later)render();
@@ -403,6 +433,19 @@ document.addEventListener('keydown',e=>{if(D&&e.key==='Escape'){e.preventDefault
 let lastBig='';
 function big(text){const slip=lastBig&&lastBig!==text;lastBig=text;return h('h1',{class:'big'+(slip?' slip':''),'aria-label':text},h('b',{'aria-hidden':'true'},text),[1,2,3].map(()=>h('i',{'aria-hidden':'true'},text)))}
 
+/* ---------- Keyplate view ---------- */
+const DECK=new URLSearchParams(location.search).has('deck');if(DECK)document.documentElement.classList.add('deck');
+const KI={calendar: '<path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM84,184a12,12,0,1,1,12-12A12,12,0,0,1,84,184Zm44,0a12,12,0,1,1,12-12A12,12,0,0,1,128,184Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,128,144Zm44,40a12,12,0,1,1,12-12A12,12,0,0,1,172,184Zm0-40a12,12,0,1,1,12-12A12,12,0,0,1,172,144Zm36-64H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z"/>', board: '<path d="M228,128a12,12,0,0,1-12,12H128a12,12,0,0,1,0-24h88A12,12,0,0,1,228,128ZM128,76h88a12,12,0,0,0,0-24H128a12,12,0,0,0,0,24Zm88,104H128a12,12,0,0,0,0,24h88a12,12,0,0,0,0-24ZM79.51,39.51,56,63l-7.51-7.52a12,12,0,0,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,127l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Zm0,64L56,191l-7.51-7.52a12,12,0,1,0-17,17l16,16a12,12,0,0,0,17,0l32-32a12,12,0,0,0-17-17Z"/>', feed: '<path d="M176,16H80A24,24,0,0,0,56,40V216a24,24,0,0,0,24,24h96a24,24,0,0,0,24-24V40A24,24,0,0,0,176,16ZM80,32h96a8,8,0,0,1,8,8v8H72V40A8,8,0,0,1,80,32Zm96,192H80a8,8,0,0,1-8-8v-8H184v8A8,8,0,0,1,176,224Z"/>', new_: '<path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/>', pc: '<path d="M168,224a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM232,64V176a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V64A24,24,0,0,1,48,40H208A24,24,0,0,1,232,64Zm-74.34,42.34-24-24a8,8,0,0,0-11.32,0l-24,24a8,8,0,0,0,11.32,11.32L120,107.31V152a8,8,0,0,0,16,0V107.31l10.34,10.35a8,8,0,0,0,11.32-11.32Z"/>'};
+let mood=false,moodT=0,peekDay='';
+const react=m=>{if(!DECK)return;mood=m;clearTimeout(moodT);const g=$('.next .guy');if(g){const n=guy(m,HEAD);g.replaceWith(n);n.parentNode.classList.add('re',m===true?'off':m||'x')}moodT=setTimeout(()=>{mood=false;render()},2200)};
+function deckKeys(){if(!DECK)return;const kc=(k,l,c,f,fn,lo)=>{const b=h('button',{class:'kc'+(lo?' lo':''),onclick:fn},tpl(`<svg viewBox="0 0 256 256" aria-hidden="true">${KI[k]}</svg>`),h('span',{},l));if(c){b.style.setProperty('--k',c);b.style.setProperty('--f',f)}if(S.view===k)b.setAttribute('aria-current','page');return b},go=v=>()=>{if(S.view===v){if(v==='calendar'){S.month=new Date(new Date().getFullYear(),new Date().getMonth(),1);render()}}else location.replace('#'+v)};
+  const none=list().filter(p=>!p.date).sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,40),sp=h('div',{class:'dsp'}),sb=h('button',{class:'kc lo','aria-haspopup':'true',onclick:()=>openMenu(sp,sb)},h('span',{},S.view==='feed'?feedSpace().name:S.space==='all'?'All spaces':spaceName(S.space)||'All spaces'));
+  const was=!menu.hidden&&menu.parentNode?.classList.contains('dsp'),y=$('.dks>div')?.scrollTop||0;sp.append(sb);if(was)sp.append(menu);
+  $('#dk').replaceChildren(h('div',{class:'dkk'},kc('calendar','Calendar','#00a3e0','#fff',go('calendar')),kc('board','Board','#ec008c','#fff',go('board')),kc('feed','Feed','#ffe600','#0b0b0c',go('feed')),kc('new_','New post','#fff','#0b0b0c',()=>openPost(null))),
+    h('div',{class:'dcol'},sp,parent!==window&&kc('pc','Open on PC','','',()=>parent.postMessage({type:'keyplate:open',url:location.origin+location.pathname+'#'+S.view},'*'),true)),
+    dropZone(h('section',{class:'dks'},h('h2',{},'No date yet'),h('div',{},none.length?none.map(p=>chip(p)):h('p',{},'Drop a post here to take it off the calendar.'))),id=>move(id,'')));$('.dks>div').scrollTop=y}
+if(DECK){addEventListener('pointerdown',e=>{if(peekDay&&!e.target.closest('.pk')){peekDay='';setTimeout(render)}});document.addEventListener('gesturestart',e=>e.preventDefault())}
+
 /* ---------- calendar ---------- */
 function calendar(){
   const m=S.month,y=m.getFullYear(),mo=m.getMonth(),posts=list(),by={};
@@ -413,14 +456,14 @@ function calendar(){
   const days=[];
   for(let i=0;i<weeks*7;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),k=ymd(d),ps=by[k]||[];
     const nice=d.toLocaleDateString('en-CA',{month:'long',day:'numeric'});
-    days.push(dropZone(h('div',{class:`day${d.getMonth()!==mo?' out':''}${k===today?' today':''}${ps.length&&coverOf(ps[0])?' has':''}`},
+    days.push(dropZone(h('div',{class:`day${d.getMonth()!==mo?' out':''}${k===today?' today':''}${DECK&&ps.length>1?ps.length>2?' many':' d2':''}${ps.length&&coverOf(ps[0])?' has':''}`},
       h('span',{class:'n'},String(d.getDate())),
       h('button',{class:'add','aria-label':`New post on ${nice}`,onclick:()=>openPost(null,{date:k})},'+'),
       h('button',{class:'cell','data-drag':ps[0]&&'p:'+ps[0].id,'aria-label':ps.length?`${nice}, ${ps.length} ${ps.length>1?'posts':'post'}`:`New post on ${nice}`,onclick:()=>ps.length>1?document.getElementById('d-'+k)?.scrollIntoView({behavior:'smooth',block:'center'}):ps.length?openPost(ps[0].id):openPost(null,{date:k})},ps[0]&&thumb(ps[0]),ps[0]&&bar(ps[0].status),ps.length>1&&h('span',{class:'more'},String(ps.length))),
-      ps.map(p=>chip(p))),id=>move(id,k),{date:k}));days.at(-1).onclick=e=>{if(e.target===e.currentTarget)openPost(null,{date:k})}}
+      ...(DECK&&ps.length>2?[chip(ps[0]),h('button',{class:'mo',onclick:e=>{e.stopPropagation();peekDay=k;render()}},`${ps.length-1} more`),peekDay===k&&h('div',{class:'pk'},ps.map(p=>chip(p)))]:ps.map(p=>chip(p)))),id=>move(id,k),{date:k}));days.at(-1).onclick=e=>{if(e.target===e.currentTarget)openPost(null,{date:k})}}
   const pre=ymd(m).slice(0,7),inMonth=posts.filter(p=>p.date?.startsWith(pre)).sort(byTime),seen=new Set();
   return[h('div',{class:'head'},big(MONTHS[mo]),h('div',{class:'side'},
-      nx&&h('button',{class:'next',onclick:openOn(nx.id)},guy(isLate(nx),HEAD),h('span',{},h('b',{},nameOf(nx)),h('span',{class:isLate(nx)?'late':''},(isLate(nx)?'Late, ':'Next up, ')+when(nx)))),
+      nx&&h('button',{class:'next',onclick:openOn(nx.id)},guy(mood||isLate(nx),HEAD),h('span',{},h('b',{},nameOf(nx)),h('span',{class:isLate(nx)?'late':''},(isLate(nx)?'Late, ':'Next up, ')+when(nx)))),
       h('div',{class:'step push'},h('button',{class:'btn sq','aria-label':'Previous month',onclick:()=>go(-1)},arrow(-1)),h('button',{class:'btn',onclick:()=>go(0)},y===new Date().getFullYear()?'Today':String(y)),h('button',{class:'btn sq','aria-label':'Next month',onclick:()=>go(1)},arrow(1))))),
     h('div',{class:'sheet'},['tl','tr','bl','br'].map(c=>h('i',{class:'crop '+c,'aria-hidden':'true'})),h('div',{class:'dow','aria-hidden':'true'},['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>h('span',{},d))),h('div',{class:'days'},days)),
     h('div',{class:'key'},STATUS.map(([k,l])=>h('span',{},bar(k),l))),
@@ -469,7 +512,7 @@ const ICON={heart:'<path d="M12 20.300C8.200 17.500 3 13.800 3 9.200 3 6.300 5.2
 const icon=n=>tpl(`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`);
 const ratio=new Map(),liked=new Set();let feedIO=null,feedSig='',feedKey='',storyT=0;
 S.mode='feed';
-const fits=()=>document.documentElement.style.setProperty('--z',String(Math.max(.7,Math.min(1,(innerHeight-104)/1140)).toFixed(3)));
+const fits=()=>document.documentElement.style.setProperty('--z',String((DECK?Math.max(.4,Math.min(.8,($('#main').clientHeight-44)/1140)):Math.max(.7,Math.min(1,(innerHeight-104)/1140))).toFixed(3)));
 addEventListener('resize',fits);fits();
 wide.addEventListener('change',()=>{feedSig='';render()});
 function caption(sp,p){const c=h('p',{class:'cp cl'},h('b',{},sp.handle||sp.name),' ');for(const t of p.caption.split(/(#[\p{L}\p{N}_]+)/u))c.append(t[0]==='#'?h('span',{},t):t);
@@ -534,7 +577,7 @@ function render(){
   if(S.view==='feed'){const g=sigOf(),k=feedSpace().id+S.mode,y=k===feedKey?$('.scr')?.scrollTop||0:0,wy=scrollY;
     if(g!==feedSig||!$('.phone')){const moved=k!==feedKey;feedSig=g;feedKey=k;$('#main').replaceChildren(...feed().filter(Boolean));$('.scr').scrollTop=y;if(!wide.matches)scrollTo(0,moved?0:wy);afterFeed()}}
   else{feedIO?.disconnect();feedKey='';$('#main').replaceChildren(...{calendar,board}[S.view]().filter(Boolean))}
-  if(had)quick.focus();if(sx&&$('.cols'))$('.cols').scrollLeft=sx;
+  deckKeys();if(had)quick.focus();if(sx&&$('.cols'))$('.cols').scrollLeft=sx;
   document.querySelectorAll('.tabs a').forEach(a=>a.hash==='#'+S.view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('#spName').textContent=S.view==='feed'?feedSpace().name:S.space==='all'?'All spaces':spaceName(S.space)||'All spaces';
 }
@@ -551,7 +594,7 @@ function openMenu(host,btn){if(!menu.hidden&&menu.parentNode===host)return close
   menu.replaceChildren(h('div',{role:'group','aria-label':'Spaces'},[{id:'all',name:'All spaces'},...S.spaces].map(s=>h('button',{class:'o',role:'menuitemradio','aria-checked':String(S.space===s.id),onclick:()=>pick(s.id)},s.name,h('small',{},String([...S.posts.values()].filter(p=>s.id==='all'||p.space===s.id).length))))),
     h('form',{onsubmit:e=>{e.preventDefault();const name=inp.value.trim();if(!name)return;const id=newId(),d={name,order:S.spaces.length};if(db)db.doc('spaces/'+id).set(d).catch(fail);if(!S.spaces.some(s=>s.id===id))S.spaces.push({id,...d});pick(id)}},inp,h('button',{},'Add')),IG.on&&h('button',{class:'o out',onclick:()=>{closeMenu();igOpen()}},'Instagram',h('small',{},IG.acc.length?`${IG.acc.length} connected`:'Not connected')),h('button',{class:'o out',onclick:()=>{closeMenu();pwOpen()}},'Change password'),h('button',{class:'o out',onclick:()=>flush().then(()=>cloud.signOut())},'Sign out'));
   menu.hidden=false;btn.setAttribute('aria-expanded','true')}
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sp,.fb .menu,.hn'))closeMenu()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sp,.dsp,.fb .menu,.hn'))closeMenu()});
 $('#find').oninput=e=>{S.q=e.target.value.trim().toLowerCase();render()};
 $('#newBtn').onclick=()=>openPost(null);
 

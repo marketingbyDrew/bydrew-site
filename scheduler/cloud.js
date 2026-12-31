@@ -4,6 +4,8 @@
   const cfg = window.SCHEDULER || {}, ready = !!(cfg.url && cfg.key);
   const sb = ready ? supabase.createClient(cfg.url, cfg.key, { auth: { storageKey: 'bydrew-scheduler' } }) : null;
   const coll = p => p.slice(0, p.lastIndexOf('/')), idOf = p => p.slice(p.lastIndexOf('/') + 1);
+  /* crypto.randomUUID is missing on plain http pages, which is how the iPad deck loads this */
+  const uuid = () => crypto.randomUUID ? crypto.randomUUID() : '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, c => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16));
   let me = null;
   const cache = new Map(), subs = new Map(); // collection -> Map(path -> data), collection -> Set(listener)
   const fail = e => { throw { code: /quota|exceed|limit/i.test(e.message || '') ? 'quota_exceeded' : 'unavailable', message: e.message || 'Could not reach your posts.' } };
@@ -53,8 +55,8 @@
     async delete() { const { error } = await sb.from('docs').delete().eq('path', p); if (error) fail(error); put(p, undefined); },
   });
   const query = (c, by) => ({
-    doc: id => ref(`${c}/${id || crypto.randomUUID()}`),
-    async add(d) { const r = ref(`${c}/${crypto.randomUUID()}`); await r.set(d); return r; },
+    doc: id => ref(`${c}/${id || uuid()}`),
+    async add(d) { const r = ref(`${c}/${uuid()}`); await r.set(d); return r; },
     orderBy: f => query(c, f),
     async get() { await load(c); return view(c, by, true); },
     onSnapshot(next, error) {
@@ -82,7 +84,7 @@
       async upload(f) {
         f = await jpeg(f);
         const x = EXT[f.type]; if (!x) throw { message: 'Use a JPG, PNG, GIF, WebP, MP4 or MOV file.' };
-        const id = `${me.id}/${crypto.randomUUID()}.${x}`;
+        const id = `${me.id}/${uuid()}.${x}`;
         const { error } = await sb.storage.from('media').upload(id, f, { contentType: f.type, cacheControl: '31536000' });
         if (error) throw { message: /size|large/i.test(error.message) ? `${f.name} is too big. The limit is 50 MB.` : 'That upload failed. Try again.' };
         return { id, url: cloud.file(id) };
