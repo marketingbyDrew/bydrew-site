@@ -129,6 +129,14 @@
       if (error) { const j = await error.context?.json?.().catch(() => null); throw { message: j?.error || 'Instagram is not set up yet.' }; }
       return data;
     },
+    email: () => me?.email || '',
+    async setPassword(now, next) {
+      const a = await sb.auth.signInWithPassword({ email: me.email, password: now });
+      if (a.error) throw { message: /invalid/i.test(a.error.message) ? 'That current password is wrong.' : 'Could not connect. Try again.' };
+      const { error } = await sb.auth.updateUser({ password: next, current_password: now });
+      if (error) throw { message: /different/i.test(error.message) ? 'Pick one you are not using now.' : /weak|short|least|pwned|leaked/i.test(error.message) ? 'Too easy to guess. Make it longer.' : 'That did not save. Try again.' };
+      await sb.auth.signOut({ scope: 'others' }).catch(() => {});
+    },
     signOut: () => sb.auth.signOut({ scope: 'local' }),
     enter,
   };
